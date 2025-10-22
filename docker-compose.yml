@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  subconverter:
+    image: tindy2013/subconverter:latest
+    container_name: subconverter
+    # 映射宿主机端口 25500 到容器内部的 25500
+    ports:
+      - "25500:25500"
+    restart: always
+    # # 设置环境变量，让 subconverter 容器使用宿主机的代理
+    # # 假设宿主机的代理在 7890 端口
+    # # host.docker.internal 用于在容器内访问宿主机，适用于 Docker Desktop (Mac/Win) 和部分 Linux 配置
+    # # 如果在纯 Linux 环境下 host.docker.internal 不工作，你可能需要:
+    # # 1. 替换 'host.docker.internal' 为你的宿主机 IP 地址 (例如: 192.168.1.100)
+    # # 2. 或者在 Linux 上使用 'extra_hosts' 映射宿主机网关 IP
+    # environment:
+    #   - HTTP_PROXY=http://host.docker.internal:7890
+    #   - HTTPS_PROXY=http://host.docker.internal:7890
+    #   # 如果你的代理支持 SOCKS5，并且你想用它：
+    #   # - ALL_PROXY=socks5://host.docker.internal:7890
+
+  subweb:
+    image: stilleshan/subweb
+    container_name: subweb
+    # 映射宿主机端口 18080 到容器内部的 80
+    ports:
+      - "18080:80"
+    restart: always
+    # 设置 subweb 环境变量
+    environment:
+      - SITE_NAME=subweb
+      # API_URL 设置为 subconverter 服务的外部访问地址
+      # 这里的地址是宿主机的IP/域名，以及映射出的端口 25500
+      # 请根据实际情况修改 'http://your_host_ip_or_domain' 部分
+      # 例如：如果你的主机 IP 是 192.168.1.100，则设置为 http://192.168.1.100:25500
+      # 如果你在本机测试，可以用 http://127.0.0.1:25500
+      - API_URL=http://127.0.0.1:25500 
