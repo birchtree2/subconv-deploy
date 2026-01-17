@@ -29,10 +29,18 @@ services:
     restart: always
     # 设置 subweb 环境变量
     environment:
+      #如果不挂载subweb_conf,就使用环境变量来配置，具体参考subweb原仓库的readme
       - SITE_NAME=subweb
       # API_URL 设置为 subconverter 服务的外部访问地址
       # 这里的地址是宿主机的IP/域名，以及映射出的端口 25500
       # 请根据实际情况修改 'http://your_host_ip_or_domain' 部分
       # 例如：如果你的主机 IP 是 192.168.1.100，则设置为 http://192.168.1.100:25500
       # 如果你在本机测试，可以用 http://127.0.0.1:25500
-      - API_URL=http://127.0.0.1:25500 
+      - API_URL=http://127.0.0.1:25500
+    volumes:
+      # 为了有更高的自由度挂载配置文件来修改API 地址,短链接地址,站点名称,导航链接.
+      #创建要挂载的目录mkdir ./subweb_conf,启动docker,之后就会出现一个config.js
+      #配置读写权限 sudo chmod -R  777 ./subweb_conf
+      #修改config.js，刷新网页即可看到改动，不需要重启docker
+      - ./subweb_conf:/usr/share/nginx/html/conf 
+      
